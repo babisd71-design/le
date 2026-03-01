@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Οικογένειες Λέξεων</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka+One&display=swap');
+
+  :root {
+    --col1: #e8f4fd;
+    --col1b: #2980b9;
+    --col2: #fef9e7;
+    --col2b: #f39c12;
+    --col3: #eafaf1;
+    --col3b: #27ae60;
+    --wrong: #e74c3c;
+    --wrong-bg: #fdecea;
+    --correct: #27ae60;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: #2c3e50;
+    letter-spacing: 1px;
+  }
+
+  header p.subtitle {
+    font-size: 0.95rem;
+    color: #555;
+    margin-top: 6px;
+    max-width: 640px;
+    margin-inline: auto;
+    line-height: 1.5;
+  }
+
+  .instructions {
+    background: #fff;
+    border-left: 5px solid #2980b9;
+    border-radius: 10px;
+    padding: 16px 20px;
+    max-width: 780px;
+    margin: 0 auto 28px;
+    font-size: 0.95rem;
+    color: #333;
+    line-height: 1.7;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 780px;
+    margin: 0 auto 28px;
+  }
+
+  .column {
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+
+  .column h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.15rem;
+    text-align: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+
+  .col-1 h2 { background: var(--col1); color: var(--col1b); }
+  .col-2 h2 { background: var(--col2); color: var(--col2b); }
+  .col-3 h2 { background: var(--col3); color: var(--col3b); }
+
+  .word-btn {
+    display: block;
+    width: 100%;
+    background: #f8f9fa;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+
+  .word-btn:hover { background: #eef2f7; border-color: #aaa; }
+
+  .word-btn.selected-wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .word-btn.correct-reveal {
+    background: #d5f5e3;
+    border-color: var(--correct);
+    color: #1e8449;
+  }
+
+  .word-btn.disabled { cursor: default; }
+
+  .col-1 .word-btn:hover { border-color: var(--col1b); }
+  .col-2 .word-btn:hover { border-color: var(--col2b); }
+  .col-3 .word-btn:hover { border-color: var(--col3b); }
+
+  .actions {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .btn-check {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 12px 36px;
+    border: none;
+    border-radius: 30px;
+    background: #2980b9;
+    color: #fff;
+    cursor: pointer;
+    margin: 6px;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+  .btn-check:hover { background: #1a6fa0; transform: translateY(-1px); }
+
+  .btn-reset {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 12px 36px;
+    border: 2px solid #aaa;
+    border-radius: 30px;
+    background: #fff;
+    color: #555;
+    cursor: pointer;
+    margin: 6px;
+    transition: all 0.2s;
+  }
+  .btn-reset:hover { background: #f0f0f0; }
+
+  .btn-reveal {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    padding: 12px 36px;
+    border: none;
+    border-radius: 30px;
+    background: #27ae60;
+    color: #fff;
+    cursor: pointer;
+    margin: 6px;
+    transition: background 0.2s;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+  .btn-reveal:hover { background: #1e8449; }
+
+  #result-msg {
+    font-size: 1rem;
+    margin-top: 14px;
+    color: #333;
+    font-weight: 600;
+    min-height: 24px;
+  }
+
+  .answers-section {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px 24px;
+    max-width: 780px;
+    margin: 0 auto 28px;
+    display: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+
+  .answers-section h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    color: #2c3e50;
+    margin-bottom: 16px;
+  }
+
+  .answer-block {
+    margin-bottom: 18px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 0.93rem;
+    line-height: 1.65;
+  }
+
+  .answer-block.ab1 { background: var(--col1); border-left: 4px solid var(--col1b); }
+  .answer-block.ab2 { background: var(--col2); border-left: 4px solid var(--col2b); }
+  .answer-block.ab3 { background: var(--col3); border-left: 4px solid var(--col3b); }
+
+  .answer-block strong { color: #2c3e50; }
+
+  .score-badge {
+    display: inline-block;
+    background: #2980b9;
+    color: #fff;
+    border-radius: 20px;
+    padding: 4px 18px;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-left: 10px;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 10px;
+  }
+  footer a { color: #2980b9; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Οικογένειες Λέξεων</h1>
+  <p class="subtitle">Γλώσσα Δημοτικού — Άσκηση με λέξεις που ΔΕΝ ανήκουν στην οικογένεια</p>
+</header>
+
+<div class="instructions">
+  <strong>Οδηγίες:</strong> Σε κάθε στήλη υπάρχουν λέξεις που <em>δεν ανήκουν</em> στην οικογένεια.
+  Κάνε κλικ στις λέξεις που νομίζεις ότι είναι «ξένες» (ανήκουν σε διαφορετική οικογένεια).
+  Μπορείς να επιλέξεις περισσότερες από μία σε κάθε στήλη. Μετά πάτα <strong>«Έλεγχος»</strong>!
+  <br><br>
+  💡 Στο τετράδιό σου: σημείωσε τη <em>σημασία</em> και την <em>ετυμολογία</em> κάθε «ξένης» λέξης, και γράψε το <em>θέμα</em> κάθε οικογένειας (π.χ. <em>μυστικός ➜ μυστ- + -ικός</em>).
+</div>
+
+<div class="grid">
+  <!-- Column 1 -->
+  <div class="column col-1">
+    <h2>μυστήριο</h2>
+    <div id="col1-words"></div>
+  </div>
+  <!-- Column 2 -->
+  <div class="column col-2">
+    <h2>φαντασία</h2>
+    <div id="col2-words"></div>
+  </div>
+  <!-- Column 3 -->
+  <div class="column col-3">
+    <h2>άνθρωπος</h2>
+    <div id="col3-words"></div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn-check" onclick="checkAnswers()">🔍 Έλεγχος</button>
+  <button class="btn-reveal" onclick="revealAnswers()">💡 Απαντήσεις</button>
+  <button class="btn-reset" onclick="resetAll()">🔄 Επανεκκίνηση</button>
+  <div id="result-msg"></div>
+</div>
+
+<div class="answers-section" id="answers-section">
+  <h3>✅ Σωστές Απαντήσεις</h3>
+
+  <div class="answer-block ab1">
+    <strong>Στήλη 1 — Θέμα: μυστ-</strong><br>
+    Οι «ξένες» λέξεις είναι: <strong>μυστρί</strong> και <strong>μύτη</strong>.<br>
+    • <em>μυστρί</em>: εργαλείο οικοδόμου· από τη βυζαντινή λέξη μυστρί(ον)· δεν έχει σχέση με το μυστήριο.<br>
+    • <em>μύτη</em>: το όργανο της όσφρησης· ετυμολογείται από το αρχαίο μύσσω· άσχετη με το θέμα μυστ-.
+  </div>
+
+  <div class="answer-block ab2">
+    <strong>Στήλη 2 — Θέμα: φαντ-</strong><br>
+    Οι «ξένες» λέξεις είναι: <strong>φαγητό</strong> και <strong>φάντης</strong> (φαντάρος).<br>
+    • <em>φαγητό</em>: το φαΐ, τροφή· από το ρήμα τρώγω (αρχ. φαγεῖν)· θέμα φαγ-, όχι φαντ-.<br>
+    • <em>φαντάρος</em>: ο στρατιώτης (νέα ελληνική αργκό)· άγνωστης ετυμολογίας, σίγουρα άσχετο με φαντασία.
+  </div>
+
+  <div class="answer-block ab3">
+    <strong>Στήλη 3 — Θέμα: ανθρωπ-</strong><br>
+    Οι «ξένες» λέξεις είναι: <strong>άνθρακας</strong> και <strong>άνθος</strong>.<br>
+    • <em>άνθρακας</em>: το στερεό καύσιμο· από το αρχαίο ἄνθραξ· τελείως διαφορετική ρίζα από το ἄνθρωπος.<br>
+    • <em>άνθος</em>: το λουλούδι· από το αρχαίο ἄνθος· επίσης διαφορετική ρίζα.
+  </div>
+</div>
+
+<footer>
+  Δημιουργός: <strong>Χαράλαμπος Διαμαντής</strong> |
+  <a href="https://daskalemata.weebly.com/" target="_blank">daskalemata.weebly.com</a>
+</footer>
+
+<script>
+const data = {
+  col1: {
+    words: ['μυστικός','μυστήριο','μυστρί','μυστικότητα','μυστηριώδης','μύτη','μυστηριακός'],
+    wrong: ['μυστρί','μύτη']
+  },
+  col2: {
+    words: ['φαντασία','φανταστικός','φαντάζομαι','φαγητό','φάντασμα','φανταχτερός','φαντάρος'],
+    wrong: ['φαγητό','φαντάρος']
+  },
+  col3: {
+    words: ['άνθρωπος','ανθρωπιά','ανθρώπινος','ανθρωποειδής','ανθρωπότητα','άνθρακας','άνθος'],
+    wrong: ['άνθρακας','άνθος']
+  }
+};
+
+const selected = { col1: new Set(), col2: new Set(), col3: new Set() };
+
+function buildColumn(colId) {
+  const container = document.getElementById(colId + '-words');
+  data[colId].words.forEach(word => {
+    const btn = document.createElement('button');
+    btn.className = 'word-btn';
+    btn.textContent = word;
+    btn.dataset.word = word;
+    btn.onclick = () => toggleWord(btn, colId, word);
+    container.appendChild(btn);
+  });
+}
+
+function toggleWord(btn, colId, word) {
+  if (btn.classList.contains('disabled')) return;
+  if (selected[colId].has(word)) {
+    selected[colId].delete(word);
+    btn.classList.remove('selected-wrong');
+  } else {
+    selected[colId].add(word);
+    btn.classList.add('selected-wrong');
+  }
+}
+
+function checkAnswers() {
+  let correct = 0, total = 0;
+  ['col1','col2','col3'].forEach(colId => {
+    const wrong = new Set(data[colId].wrong);
+    const userSel = selected[colId];
+    // count correct selections
+    wrong.forEach(w => { if (userSel.has(w)) correct++; });
+    // count wrong selections (false positives)
+    userSel.forEach(w => { if (!wrong.has(w)) correct--; });
+    total += wrong.size;
+  });
+
+  const msg = document.getElementById('result-msg');
+  if (correct === total && [...['col1','col2','col3']].every(c => selected[c].size === data[c].wrong.length && [...selected[c]].every(w => data[c].wrong.includes(w)))) {
+    msg.innerHTML = '🎉 Μπράβο! Βρήκες όλες τις ξένες λέξεις σωστά! <span class="score-badge">✓ Άριστα!</span>';
+  } else {
+    // give partial feedback
+    let found = 0, allCorrect = true;
+    ['col1','col2','col3'].forEach(colId => {
+      data[colId].wrong.forEach(w => { if (selected[colId].has(w)) found++; });
+      selected[colId].forEach(w => { if (!data[colId].wrong.includes(w)) allCorrect = false; });
+    });
+    const totalWrong = data.col1.wrong.length + data.col2.wrong.length + data.col3.wrong.length;
+    msg.innerHTML = `Βρήκες <strong>${found}</strong> από ${totalWrong} ξένες λέξεις. Δοκίμασε ξανά ή πάτα «Απαντήσεις»!`;
+  }
+}
+
+function revealAnswers() {
+  // Mark correct answers
+  ['col1','col2','col3'].forEach(colId => {
+    const container = document.getElementById(colId + '-words');
+    container.querySelectorAll('.word-btn').forEach(btn => {
+      btn.classList.add('disabled');
+      btn.onclick = null;
+      if (data[colId].wrong.includes(btn.dataset.word)) {
+        btn.classList.remove('selected-wrong');
+        btn.classList.add('correct-reveal');
+        btn.textContent = '❌ ' + btn.dataset.word;
+      }
+    });
+  });
+  document.getElementById('answers-section').style.display = 'block';
+  document.getElementById('result-msg').innerHTML = '✅ Δες τις σωστές απαντήσεις παρακάτω!';
+  document.getElementById('answers-section').scrollIntoView({behavior:'smooth'});
+}
+
+function resetAll() {
+  ['col1','col2','col3'].forEach(colId => {
+    selected[colId].clear();
+    const container = document.getElementById(colId + '-words');
+    container.innerHTML = '';
+  });
+  document.getElementById('result-msg').textContent = '';
+  document.getElementById('answers-section').style.display = 'none';
+  buildColumn('col1');
+  buildColumn('col2');
+  buildColumn('col3');
+}
+
+// Init
+buildColumn('col1');
+buildColumn('col2');
+buildColumn('col3');
+</script>
+</body>
+</html>
